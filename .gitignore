@@ -1,0 +1,66 @@
+# ===== Node / npm =====
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# ===== Environment variables =====
+.env
+.env.local
+.env.*.local
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== VS Code =====
+.vscode/
+# ===== Node / npm =====
+node_modules/
+npm-debug.log
+yarn-debug.log
+yarn-error.log
+package-lock.json
+yarn.lock
+
+# ===== Environment variables =====
+.env
+.env.local
+.env.*.local
+
+# ===== OS files =====
+.DS_Store
+Thumbs.db
+
+# ===== VS Code =====
+.vscode/
+
+# ===== Logs =====
+logs
+*.log
+
+# ===== Build / cache =====
+dist/
+build/
+coverage/
+.cache/
+
+# ===== MongoDB local files (if any) =====
+data/
+dump/
+
+# ===== Logs =====
+logs
+*.log
+
+# ===== Build / cache =====
+dist/
+build/
+coverage/
+.cache/
+
+# ===== MongoDB local files (if any) =====
+data/
+dump/
