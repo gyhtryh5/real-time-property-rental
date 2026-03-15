@@ -53,12 +53,20 @@ exports.assignTenant = async (req, res) => {
   try {
     const { tenantId } = req.body;
 
+    if (!tenantId) {
+      return res.status(400).json({ message: "tenantId is required" });
+    }
+
     const tenant = await User.findById(tenantId);
     if (!tenant) {
       return res.status(404).json({ message: "Tenant not found" });
     }
 
-    // Check if requester is owner of the property
+    if (tenant.role !== "tenant") {
+      return res.status(400).json({ message: "User is not a tenant" });
+    }
+
+    // Check if requester is owner of a property
     const property = await Property.findOne({ ownerId: req.user.id });
     if (!property) {
       return res.status(403).json({ message: "You are not an owner of any property" });
@@ -72,4 +80,3 @@ exports.assignTenant = async (req, res) => {
     res.status(500).json({ message: error.message });
   }
 };
-
