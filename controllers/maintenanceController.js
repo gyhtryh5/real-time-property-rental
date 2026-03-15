@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const MaintenanceRequest = require("../models/MaintenanceRequest");
 const Property = require("../models/Property");
 
@@ -8,6 +9,10 @@ exports.createRequest = async (req, res) => {
 
     if (!req.user || !req.user.id) {
       return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    if (!issueDescription || typeof issueDescription !== "string" || !issueDescription.trim()) {
+      return res.status(400).json({ message: "issueDescription is required" });
     }
 
     // Ensure user belongs to a property
@@ -24,7 +29,7 @@ exports.createRequest = async (req, res) => {
     const request = await MaintenanceRequest.create({
       propertyId: property._id,
       userId: req.user.id,
-      issueDescription,
+      issueDescription: issueDescription.trim(),
     });
 
     // Emit real-time event
@@ -40,6 +45,22 @@ exports.createRequest = async (req, res) => {
 exports.getRequestsByProperty = async (req, res) => {
   try {
     const { propertyId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(propertyId)) {
+      return res.status(400).json({ message: "Invalid property id" });
+    }
+
+    const property = await Property.findById(propertyId);
+    if (!property) {
+      return res.status(404).json({ message: "Property not found" });
+    }
+
+    const isOwner = String(property.ownerId) === String(req.user.id);
+    const isAssignedTenant = String(req.user.propertyId) === String(propertyId);
+
+    if (!isOwner && !isAssignedTenant && req.user.role !== "staff") {
+      return res.status(403).json({ message: "Access forbidden: insufficient permissions" });
+    }
 
     const requests = await MaintenanceRequest.find({ propertyId })
       .populate("userId", "name email")
@@ -66,11 +87,15 @@ exports.updateStatus = async (req, res) => {
       return res.status(404).json({ message: "Request not found" });
     }
 
-    request.status = status;
-
-    if (status === "completed") {
-      request.resolvedAt = new Date();
+    if (req.user.role === "owner") {
+      const property = await Property.findById(request.propertyId);
+      if (!property || String(property.ownerId) !== String(req.user.id)) {
+        return res.status(403).json({ message: "Access forbidden: insufficient permissions" });
+      }
     }
+
+    request.status = status;
+    request.resolvedAt = status === "completed" ? new Date() : null;
 
     await request.save();
 
